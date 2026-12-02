@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123d33">
+<title>Flip Check</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0f2a24;--card:#163a32;--card2:#1c463d;--ink:#eef6f2;--muted:#9fbdb2;--line:#2a5a4e;--gold:#f2b632;--good:#3ddc84;--maybe:#f2b632;--bad:#ff6b5b;--r:14px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+header{padding:calc(14px + env(safe-area-inset-top,0px)) 16px 8px;display:flex;align-items:center;gap:10px}
+header img{width:34px;height:34px;border-radius:9px}
+header h1{font-size:22px;margin:0;letter-spacing:-.01em}
+header .sub{color:var(--muted);font-size:13px;margin-left:auto;text-align:right}
+main{max-width:640px;margin:0 auto;padding:4px 14px 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:12px 0}
+.muted{color:var(--muted)}.small{font-size:13px}
+.row{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:12px;border:0;font:600 16px system-ui,sans-serif;cursor:pointer;color:#10241f;background:var(--gold)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select,textarea{font:16px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.photo{position:relative;border-radius:var(--r);overflow:hidden;background:#000;margin-top:12px;touch-action:manipulation}
+.photo img{display:block;width:100%}
+.hbox{position:absolute;border:3px solid var(--gold);border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.5);pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-50%);background:rgba(15,42,36,.92);color:#fff;border:2px solid #fff;border-radius:99px;padding:5px 10px;font:600 13px system-ui,sans-serif;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tag.sel{background:var(--gold);color:#10241f;border-color:var(--gold);z-index:2}
+.tag .p{opacity:.85;font-weight:500;margin-left:4px}
+.ping{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid var(--gold);animation:pg 1s infinite}
+@keyframes pg{50%{transform:scale(1.5);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.ping{animation:none}}
+.busy{position:absolute;inset:auto 10px 10px 10px;background:rgba(15,42,36,.95);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;font-weight:600}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(1turn)}}
+.verdict{border-radius:12px;padding:14px;margin:12px 0;font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px}
+.verdict small{display:block;font-weight:500;font-size:14px;opacity:.9}
+.v-buy{background:var(--good);color:#06301a}.v-maybe{background:var(--maybe);color:#3a2700}.v-skip{background:var(--bad);color:#3b0802}.v-none{background:var(--card2);color:var(--ink)}
+.big{font-size:28px;font-weight:800;letter-spacing:-.01em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.chip{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px;margin:2px 4px 2px 0}
+.chip.warn{border-color:#7a5a12;color:#ffd27a}
+.price{white-space:nowrap}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:#0b211c;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:9}
+nav button{background:none;border:0;color:var(--muted);font:600 13px system-ui,sans-serif;padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:60px;cursor:pointer}
+nav button.on{color:var(--gold)}
+nav svg{width:24px;height:24px}
+.find{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start}
+.find img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#000}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--card2);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:22px}
+.copybox{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;margin:6px 0 8px}
+.src a{color:var(--gold);word-break:break-word}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--gold);color:#10241f;font-weight:700;padding:10px 16px;border-radius:12px;z-index:20;max-width:90vw}
+.hide{display:none!important}
+h2{font-size:18px;margin:0 0 8px}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<header><img src="icon-192.png" alt=""><h1>Flip Check</h1><div class="sub" id="hdrSub"></div></header>
+<main id="main"></main>
+<nav>
+  <button data-tab="scan" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scan</button>
+  <button data-tab="finds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9-9 9z"/><circle cx="12" cy="9" r="1.6"/></svg>Finds</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Settings</button>
+</nav>
+<input type="file" id="inCam" accept="image/*" capture="environment" class="hide">
+<input type="file" id="inGal" accept="image/*" class="hide">
+<input type="file" id="inLabel" accept="image/*" capture="environment" class="hide">
+<input type="file" id="inImport" accept="application/json,.json" class="hide">
+<script>
+{
+/* ============ state ============ */
+const KEY='flipcheck_v1';
+const DEF={set:{key:'',model:'',markup:100,minProfit:4,costs:0.5},finds:[]};
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S) S=JSON.parse(JSON.stringify(DEF));
+S.set=Object.assign({},DEF.set,S.set||{}); S.finds=S.finds||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Phone storage is full – delete some old finds')}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gbp=n=>(n==null||isNaN(n))?'–':'£'+(Math.round(n*100)/100).toFixed(n%1?2:0);
+const num=v=>{const n=parseFloat(String(v).replace(/[£,\s]/g,''));return isNaN(n)?null:n};
+const today=()=>new Date().toISOString().slice(0,10);
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* Key: own, else the one saved in Poco a Poco or Style Studio on this phone */
+function keyInfo(){
+  if(S.set.key) return {key:S.set.key,from:'Flip Check'};
+  try{const p=JSON.parse(localStorage.getItem('pap_state')||'null'); if(p&&p.set&&p.set.key) return {key:p.set.key,from:'Poco a Poco'}}catch(e){}
+  try{const k=localStorage.getItem('ss_key'); if(k) return {key:k,from:'Style Studio'}}catch(e){}
+  return {key:'',from:''};
+}
+
+/* ============ Gemini ============ */
+const DEFAULT_MODEL='gemini-3.8-flash';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let MODEL_LIST=null;
+async function listModels(key){
+  if(MODEL_LIST) return MODEL_LIST;
+  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':key}}); if(!r.ok) return [];
+    const d=await r.json(); const ok=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini.*flash/.test(m.name)&&!/image|tts|audio|live|embed|vision|exp|preview-\d\d-\d\d/.test(m.name));
+    ok.sort((a,b)=>{const v=x=>parseFloat((x.name.match(/gemini-(\d+(\.\d+)?)/)||[0,0])[1]);return v(b)-v(a)||(/lite/.test(a.name)?1:0)-(/lite/.test(b.name)?1:0)});
+    MODEL_LIST=ok.map(m=>m.name.replace('models/','')); return MODEL_LIST}catch(e){return []}
+}
+function parseJSON(txt){
+  txt=txt.replace(/^```(json)?/,'').replace(/```$/,'').trim();
+  try{return JSON.parse(txt)}catch(e){const m=txt.match(/\{[\s\S]*\}/); if(m) return JSON.parse(m[0]); throw new Error('Unexpected reply from Gemini. Try again.')}
+}
+async function gemini(system,parts,{temp=0.2,search=false}={}){
+  const key=keyInfo().key; if(!key) throw new Error('NOKEY');
+  if(!navigator.onLine) throw new Error("You're offline – Flip Check needs signal to look at photos.");
+  const tried=new Set(); let model=S.set.model||DEFAULT_MODEL, lastErr='';
+  for(let attempt=0;attempt<7;attempt++){
+    tried.add(model);
+    const body={systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts}],generationConfig:{temperature:temp}};
+    if(search) body.tools=[{google_search:{}}]; else body.generationConfig.responseMimeType='application/json';
+    let res;
+    try{res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)})}
+    catch(e){lastErr='Network problem reaching Gemini.'; await sleep(800); continue}
+    if(res.ok){
+      const d=await res.json(); const c=(d.candidates&&d.candidates[0])||{}; const ps=(c.content&&c.content.parts)||[];
+      const txt=ps.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
+      if(!txt){lastErr='Empty reply from Gemini.'; continue}
+      if(model!==S.set.model){S.set.model=model; save()}
+      const out=parseJSON(txt);
+      if(search){const gm=c.groundingMetadata||{}; out._sources=(gm.groundingChunks||[]).map(g=>g.web).filter(Boolean).slice(0,5)}
+      return out;
+    }
+    let m=''; try{m=(await res.json()).error.message}catch(e){}
+    if((res.status===400&&/api key/i.test(m))||res.status===401||res.status===403) throw new Error('Gemini rejected the key: '+(m||res.status));
+    if(search&&res.status===400&&/tool|search|ground/i.test(m)) throw new Error('SEARCHOFF');
+    lastErr=res.status===429?"Gemini's free daily limit was hit. Wait a minute and try again.":res.status>=500?'Gemini is very busy right now.':'Gemini error '+res.status+(m?': '+m:'');
+    if(res.status>=500&&attempt===0){await sleep(1200); tried.delete(model); continue}
+    const list=await listModels(key); const nxt=list.find(x=>!tried.has(x));
+    if(!nxt){if(attempt<4){await sleep(2500); tried.clear(); model=S.set.model||DEFAULT_MODEL; continue} break}
+    model=nxt;
+  }
+  throw new Error(lastErr||"Gemini didn't respond. Try again shortly.");
+}
+
+const SYS=`You are an expert UK second-hand reseller who buys in charity shops and car boots and sells on Vinted UK, eBay UK and Depop. You know which brands sell, which don't, and realistic SOLD prices (not asking prices). Be realistic and conservative: most unbranded or supermarket-brand clothing sells for £1–£4 or not at all; fast-fashion brands (Primark, George, F&F, Shein, H&M basics) rarely make a profit. Look closely for logos, labels, tags and quality signs. Never invent a brand you cannot see; if the brand isn't visible say so. Flag likely fakes. Prices are in GBP for the item in the condition shown.`;
+const ITEM_FIELDS=`"brand" (exactly as on the logo or label; "" if not visible), "item" (short, e.g. "polo shirt", "denim jacket", "Lego set"), "colour", "material" ("" if unknown), "size" ("" if not visible), "condition" (short, from what's visible), "resale_low" and "resale_high" (numbers, typical UK sold price range in GBP), "speed" ("fast","medium" or "slow" to sell), "confidence" ("high","medium" or "low" – how sure you are of the brand and price), "flags" (array of short warnings, e.g. "check label for size", "possible fake – check stitching", "small mark on cuff"), "tip" (one short line: what to check before buying)`;
+
+/* ============ image helpers ============ */
+function loadImg(file){return new Promise((ok,bad)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>ok(im);im.onerror=()=>bad(new Error("Couldn't open that photo."));im.src=u})}
+function shrink(img,max,q=.85){const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',q);return {url,b64:url.split(',')[1],w:c.width,h:c.height}}
+function cropThumb(src,box,size=180){
+  return new Promise(ok=>{const im=new Image();im.onload=()=>{
+    let [y0,x0,y1,x1]=box||[0,0,1000,1000]; const W=im.width,H=im.height;
+    let x=x0/1000*W,y=y0/1000*H,w=(x1-x0)/1000*W,h=(y1-y0)/1000*H; const pad=.08; x-=w*pad;y-=h*pad;w*=1+2*pad;h*=1+2*pad;
+    const side=Math.max(w,h); x=Math.max(0,x+(w-side)/2); y=Math.max(0,y+(h-side)/2); const sd=Math.min(side,W-x,H-y);
+    const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,size,size);
+    g.drawImage(im,x,y,sd,sd,0,0,size,size); ok(c.toDataURL('image/jpeg',.7))};im.src=src});
+}
+
+/* ============ buy maths ============ */
+function priceOf(it){const lv=it.live; return lv&&lv.low!=null?{low:+lv.low,high:+(lv.high??lv.low),live:true}:{low:+it.resale_low||0,high:+it.resale_high||+it.resale_low||0,live:false}}
+function maxBuy(low){const mk=1+(+S.set.markup||0)/100; const c=+S.set.costs||0; return Math.max(0,Math.min((low-c)/mk,low-c-(+S.set.minProfit||0)))}
+function verdict(it){
+  const p=priceOf(it); const mid=(p.low+p.high)/2; const safe=maxBuy(p.low), stretch=maxBuy(mid); const shop=num(it.shop);
+  const out={safe:Math.floor(safe*2)/2,stretch:Math.floor(stretch*2)/2,shop,low:p.low,high:p.high,live:p.live};
+  if(shop==null){out.cls='v-none';out.head=out.safe>=0.5?`Worth buying up to ${gbp(out.safe)}`:'Not worth buying at any price';out.sub=out.safe>=0.5?`Up to ${gbp(out.stretch)} if you're happy to wait for a better sale. Enter the shop price below.`:'Too little resale value after costs.';return out}
+  const c=+S.set.costs||0; out.profitLow=p.low-shop-c; out.profitMid=mid-shop-c;
+  if(shop<=safe&&out.profitLow>0){out.cls='v-buy';out.head='BUY';out.sub=`About ${gbp(out.profitLow)}–${gbp(p.high-shop-c)} profit.`}
+  else if(shop<=stretch&&out.profitMid>0){out.cls='v-maybe';out.head='MAYBE';out.sub=`Only pays off near the top price: about ${gbp(out.profitMid)} profit at a middling sale.`}
+  else{out.cls='v-skip';out.head='SKIP';out.sub=out.profitMid>0?`Only about ${gbp(out.profitMid)} profit, below your rule.`:"You'd likely lose money."}
+  if(out.safe>=0.5) out.sub+=` Worth up to ${gbp(out.safe)}.`;
+  if(it.confidence==='low') out.sub+=' Brand or price not certain – check the label first.';
+  return out;
+}
+
+/* ============ scan tab ============ */
+let tab='scan';
+let PH=null; // {url,b64,objs:[],sel,busy,err,pt}
+function noKeyCard(){return `<div class="card"><h2>Add your Gemini key</h2><p class="muted small">Flip Check uses Google Gemini to look at photos. Paste your key in Settings – it stays on this phone. If you've already saved it in Poco a Poco or Style Studio on this phone, it's picked up automatically.</p><button class="btn full" data-go="settings">Open Settings</button></div>`}
+function renderScan(){
+  const m=$('#main'); const k=keyInfo().key;
+  let h='';
+  if(!k) h+=noKeyCard();
+  if(!PH){
+    h+=`<div class="card"><h2>Snap something in the shop</h2><p class="muted">Take a photo of an item, a rail or a shelf. Flip Check labels each thing with its brand and resale value, and tells you the most it's worth paying.</p>
+    <div class="btns"><button class="btn" id="bCam">📷 Take photo</button><button class="btn ghost" id="bGal">🖼️ Gallery</button></div>
+    <p class="muted small" style="margin:10px 0 0">Tip: one item close up, label showing, works best. Snap the label too for the size and a surer brand.</p></div>`;
+    m.innerHTML=h; bindScanStart(); return;
+  }
+  h+=`<div class="photo" id="pic"><img src="${PH.url}" alt="Your photo">`;
+  const sel=PH.objs[PH.sel];
+  if(sel&&sel.box_2d){const b=sel.box_2d;h+=`<div class="hbox" style="top:${b[0]/10}%;left:${b[1]/10}%;height:${(b[2]-b[0])/10}%;width:${(b[3]-b[1])/10}%"></div>`}
+  PH.objs.forEach((o,i)=>{const b=o.box_2d||[450,450,550,550]; let x=o.pt?o.pt[0]/10:(b[1]+b[3])/20, y=o.pt?o.pt[1]/10:(b[0]+b[2])/20; x=Math.min(85,Math.max(15,x)); y=Math.min(94,Math.max(6,y));
+    const p=priceOf(o); h+=`<button class="tag ${i===PH.sel?'sel':''}" data-i="${i}" style="left:${x}%;top:${y}%">${esc(o.brand||o.item||'?')}<span class="p">${p.high?gbp(p.high):''}</span></button>`});
+  if(PH.pt) h+=`<div class="ping" style="left:${PH.pt[0]/10}%;top:${PH.pt[1]/10}%"></div>`;
+  if(PH.busy) h+=`<div class="busy"><span class="spin"></span><span>${esc(PH.busy)}</span></div>`;
+  h+=`</div>`;
+  if(PH.err) h+=`<div class="card" style="color:var(--bad)">${esc(PH.err)}</div>`;
+  if(!PH.busy&&PH.objs.length) h+=`<p class="muted small" style="margin:8px 2px">${PH.objs.length} item${PH.objs.length>1?'s':''} found. Tap a label, or tap anything else in the photo to check it.</p>`;
+  if(!PH.busy&&!PH.objs.length&&!PH.err) h+=`<div class="card muted">Nothing clear enough to price. Tap the item in the photo, or try a closer shot with the label showing.</div>`;
+  if(sel&&!PH.busy) h+=itemPanel(sel);
+  h+=`<div class="btns" style="margin-top:12px"><button class="btn ghost" id="bCam">📷 New photo</button><button class="btn ghost" id="bGal">🖼️ Gallery</button></div>`;
+  m.innerHTML=h; bindScanStart(); bindItem(sel);
+  $('#pic').onclick=e=>{const t=e.target.closest('.tag'); if(t){PH.sel=+t.dataset.i; renderScan(); setTimeout(()=>{const ip=$('#itemPanel'); if(ip) ip.scrollIntoView({behavior:'smooth',block:'start'})},50); return}
+    if(PH.busy) return; const r=e.currentTarget.getBoundingClientRect(); tapPoint((e.clientX-r.left)/r.width*1000,(e.clientY-r.top)/r.height*1000)};
+}
+function itemPanel(it){
+  const v=verdict(it);
+  let h=`<div class="card" id="itemPanel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="big">${esc(it.brand||'No brand visible')}</div><div>${esc([it.colour,it.item].filter(Boolean).join(' '))}</div></div>
+    <div style="text-align:right"><div class="muted small">${v.live?'Live UK prices':'Estimated resale'}</div><div class="big price">${gbp(v.low)}–${gbp(v.high)}</div></div></div>
+    <div class="verdict ${v.cls}"><div>${esc(v.head)}<small>${esc(v.sub)}</small></div></div>
+    <label class="f">Shop price<input id="shop" inputmode="decimal" placeholder="e.g. 3.50" value="${esc(it.shop??'')}"></label>
+    <dl class="kv" style="margin-top:12px">
+      ${it.size?`<dt>Size</dt><dd>${esc(it.size)}</dd>`:''}${it.material?`<dt>Material</dt><dd>${esc(it.material)}</dd>`:''}
+      <dt>Condition</dt><dd>${esc(it.condition||'–')}</dd><dt>Sells</dt><dd>${esc({fast:'Quickly',medium:'In a few weeks',slow:'Slowly'}[it.speed]||'–')}</dd>
+      <dt>Sure?</dt><dd>${esc({high:'Fairly sure',medium:'Reasonably',low:'Not very – check the label'}[it.confidence]||'–')}</dd></dl>
+    ${(it.flags||[]).length?`<div style="margin-top:8px">${it.flags.map(f=>`<span class="chip warn">⚠ ${esc(f)}</span>`).join('')}</div>`:''}
+    ${it.tip?`<p class="small" style="margin:10px 0 0">💡 ${esc(it.tip)}</p>`:''}
+    ${it.live&&it.live.note?`<p class="small muted" style="margin:10px 0 0">${esc(it.live.note)}</p>`:''}
+    ${it.live&&it.live._sources&&it.live._sources.length?`<div class="src small" style="margin-top:6px">${it.live._sources.map(s=>`<a href="${esc(s.uri)}" target="_blank" rel="noopener">${esc(s.title||'source')}</a>`).join(' · ')}</div>`:''}
+    <div class="btns" style="margin-top:14px"><button class="btn ghost" id="bLive">🔎 Check live prices</button><button class="btn ghost" id="bLabel">🏷️ Add label photo</button></div>
+    <div class="btns" style="margin-top:10px"><button class="btn ghost" id="bList">✍️ Write listing</button><button class="btn ghost" id="bSave">⭐ Save find</button></div>
+    <button class="btn full" style="margin-top:10px" id="bBought">✅ I bought it</button>
+    ${it.listing?listingHTML(it.listing):''}</div>`;
+  return h;
+}
+function listingHTML(L){
+  return `<div style="margin-top:14px"><h2>Vinted listing</h2>
+  <div class="muted small">Title</div><div class="copybox">${esc(L.title)}</div><button class="btn ghost" data-copy="title">Copy title</button>
+  <div class="muted small" style="margin-top:10px">Description</div><div class="copybox">${esc(L.description)}${L.hashtags&&L.hashtags.length?'\n\n'+esc(L.hashtags.map(t=>'#'+String(t).replace(/^#/,'')).join(' ')):''}</div><button class="btn ghost" data-copy="desc">Copy description</button>
+  <p class="small" style="margin:10px 0 0">Category: <b>${esc(L.category||'–')}</b> · List at <b>${gbp(num(L.price))}</b>${L.price_note?` – ${esc(L.price_note)}`:''}</p></div>`;
+}
+function bindScanStart(){const c=$('#bCam'),g=$('#bGal'); if(c) c.onclick=()=>$('#inCam').click(); if(g) g.onclick=()=>$('#inGal').click(); document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go))}
+function bindItem(it){
+  if(!it||PH.busy) return;
+  const s=$('#shop'); if(s){s.oninput=()=>{it.shop=s.value; const v=verdict(it); const vd=document.querySelector('.verdict'); vd.className='verdict '+v.cls; vd.innerHTML=`<div>${esc(v.head)}<small>${esc(v.sub)}</small></div>`}}
+  $('#bLive').onclick=()=>livePrices(it);
+  $('#bLabel').onclick=()=>$('#inLabel').click();
+  $('#bList').onclick=()=>writeListing(it);
+  $('#bSave').onclick=()=>saveFind(it,'spotted');
+  $('#bBought').onclick=()=>{if(num(it.shop)==null){toast('Enter what you paid first');$('#shop').focus();return} saveFind(it,'bought')};
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const L=it.listing; const t=b.dataset.copy==='title'?L.title:L.description+(L.hashtags&&L.hashtags.length?'\n\n'+L.hashtags.map(x=>'#'+String(x).replace(/^#/,'')).join(' '):''); try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast("Couldn't copy – press and hold the text instead")}});
+}
+function errMsg(e){return e.message==='NOKEY'?'Add your Gemini key in Settings first.':e.message}
+
+async function newPhoto(file){
+  try{const img=await loadImg(file); const s=shrink(img,1280); PH={url:s.url,b64:s.b64,objs:[],sel:-1,busy:'Looking for brands and prices…',err:''}; show('scan')}
+  catch(e){toast(e.message); return}
+  try{
+    const r=await gemini(SYS,[{inlineData:{mimeType:'image/jpeg',data:PH.b64}},{text:`Find up to 8 separate items in this photo that someone could buy to resell (clothes, shoes, bags, accessories, homeware, books, games, toys, electronics, collectables). Skip shop fittings, hangers, people and background. If it's one item close up, return just that item.
+For each give ${ITEM_FIELDS}, and "box_2d" = [ymin, xmin, ymax, xmax] as whole numbers 0–1000 relative to the image.
+JSON: {"items":[{...}]}`}]);
+    PH.objs=(r.items||[]).filter(o=>o&&Array.isArray(o.box_2d)&&o.box_2d.length===4).slice(0,10);
+    PH.objs.sort((a,b)=>(+b.resale_high||0)-(+a.resale_high||0)); PH.sel=PH.objs.length?0:-1;
+  }catch(e){PH.err=errMsg(e)}
+  PH.busy=''; if(tab==='scan') renderScan();
+}
+async function tapPoint(x,y){
+  PH.busy='Checking that…'; PH.pt=[x,y]; PH.err=''; renderScan();
+  try{const r=await gemini(SYS,[{inlineData:{mimeType:'image/jpeg',data:PH.b64}},{text:`Look at the item at the point x=${Math.round(x)}, y=${Math.round(y)} in this photo (0–1000 scale, x from the left, y from the top). Give ${ITEM_FIELDS}, and "box_2d" = [ymin, xmin, ymax, xmax] 0–1000 around that item.
+JSON: {...one item...}`}]);
+    if(r&&(r.item||r.brand)){if(!Array.isArray(r.box_2d)||r.box_2d.length!==4) r.box_2d=[y-60,x-60,y+60,x+60]; r.pt=[x,y]; PH.objs.push(r); PH.sel=PH.objs.length-1}
+    else toast("Couldn't make that out – try closer");
+  }catch(e){PH.err=errMsg(e)}
+  PH.busy=''; PH.pt=null; if(tab==='scan') renderScan();
+}
+async function labelPhoto(file){
+  const it=PH&&PH.objs[PH.sel]; if(!it) return;
+  let lab; try{lab=shrink(await loadImg(file),1280)}catch(e){toast(e.message);return}
+  PH.busy='Reading the label…'; renderScan();
+  try{const cur={...it}; delete cur.live; delete cur.listing; delete cur.box_2d; delete cur.pt; delete cur.shop;
+    const r=await gemini(SYS,[{inlineData:{mimeType:'image/jpeg',data:PH.b64}},{inlineData:{mimeType:'image/jpeg',data:lab.b64}},{text:`The first photo shows the item; the second is its label, tag or maker's mark. Current guess: ${JSON.stringify(cur)}.
+Read the label carefully (brand, size, material, country, any sub-line like "Purple Label" or "Big Pony"). Update the details and re-judge the resale price and fake risk using the label. Give ${ITEM_FIELDS}.
+JSON: {...one item...}`}]);
+    Object.assign(it,r,{box_2d:it.box_2d,pt:it.pt,shop:it.shop,live:null,listing:null,labelChecked:true}); toast('Updated from the label');
+  }catch(e){PH.err=errMsg(e)}
+  PH.busy=''; if(tab==='scan') renderScan();
+}
+async function livePrices(it){
+  PH.busy='Checking current UK prices…'; renderScan();
+  const what=[it.brand,it.colour,it.material,it.item,it.size?('size '+it.size):''].filter(Boolean).join(' ');
+  try{const r=await gemini(SYS,[{text:`Use Google Search to find what this sells for second-hand in the UK right now: "${what}", condition: ${it.condition||'good used'}.
+Look for SOLD prices on eBay UK and typical Vinted UK and Depop prices. Ignore new/retail prices and ignore unsold asking prices that are far too high.
+Reply with ONLY a JSON object, no other text: {"low":number,"high":number,"typical":number,"demand":"high"|"medium"|"low","note":"one short sentence on what you found"}`}],{search:true,temp:0.1});
+    if(r&&r.low!=null){it.live=r; toast('Prices updated')} else toast('No clear prices found');
+  }catch(e){ if(e.message==='SEARCHOFF') toast("Live search isn't available on this key – using the estimate"); else PH.err=errMsg(e) }
+  PH.busy=''; if(tab==='scan') renderScan();
+}
+async function writeListing(it){
+  PH.busy='Writing your listing…'; renderScan();
+  const p=priceOf(it);
+  try{const d={...it}; delete d.box_2d; delete d.pt; delete d.listing;
+    const r=await gemini(SYS,[{text:`Write a Vinted UK listing for this item: ${JSON.stringify(d)}. Expected sale price £${p.low}–£${p.high}.
+Rules: title max 60 characters, brand first, then item, colour and size – the words buyers search for. Description: 3–6 short friendly lines, honest about condition, include lines "Pit to pit: __ in" and "Length: __ in" for clothing (leave the blanks for measuring), don't claim anything you can't know (like smoke-free or pet-free home). Suggest a list price a little above the typical sale price to leave room for offers.
+JSON: {"title":"","description":"","category":"Vinted category path, e.g. Men > Clothing > Tops & t-shirts > Polo shirts","price":number,"price_note":"short reason","hashtags":["5 search words"]}`}],{temp:0.5});
+    it.listing=r;
+  }catch(e){PH.err=errMsg(e)}
+  PH.busy=''; if(tab==='scan') renderScan(); setTimeout(()=>{const c=document.querySelector('[data-copy]'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'})},60);
+}
+async function saveFind(it,status){
+  const thumb=await cropThumb(PH.url,it.box_2d);
+  const p=priceOf(it);
+  const existing=it.findId&&S.finds.find(f=>f.id===it.findId);
+  const f=existing||{id:'f'+Date.now().toString(36),date:today()};
+  Object.assign(f,{thumb,brand:it.brand||'',item:[it.colour,it.item].filter(Boolean).join(' '),size:it.size||'',condition:it.condition||'',low:p.low,high:p.high,paid:num(it.shop),status:status==='bought'?'bought':(f.status||'spotted'),listing:it.listing||f.listing||null});
+  if(!existing) S.finds.unshift(f); it.findId=f.id; save();
+  toast(status==='bought'?'Added to your finds as bought':'Saved to your finds');
+}
+
+/* ============ finds tab ============ */
+const STAT={spotted:'Spotted',bought:'Bought',listed:'Listed',sold:'Sold'};
+let openFind=null;
+function renderFinds(){
+  const F=S.finds; const bought=F.filter(f=>f.status!=='spotted'); const sold=F.filter(f=>f.status==='sold');
+  const spent=bought.reduce((a,f)=>a+(f.paid||0),0); const taken=sold.reduce((a,f)=>a+(f.sold||0),0);
+  const profit=sold.reduce((a,f)=>a+(f.sold||0)-(f.paid||0)-(+S.set.costs||0),0);
+  const pending=bought.filter(f=>f.status!=='sold').reduce((a,f)=>a+(f.low+f.high)/2,0);
+  let h=`<div class="card"><h2>Your flips</h2><div class="stats">
+    <div class="stat"><span class="muted small">Spent</span><b>${gbp(spent)}</b><span class="muted small">${bought.length} item${bought.length===1?'':'s'} bought</span></div>
+    <div class="stat"><span class="muted small">Sold for</span><b>${gbp(taken)}</b><span class="muted small">${sold.length} sold${bought.length?` · ${Math.round(sold.length/bought.length*100)}%`:''}</span></div>
+    <div class="stat"><span class="muted small">Profit so far</span><b style="color:${profit>=0?'var(--good)':'var(--bad)'}">${gbp(profit)}</b><span class="muted small">after costs</span></div>
+    <div class="stat"><span class="muted small">Still to sell</span><b>${gbp(pending)}</b><span class="muted small">estimated</span></div></div></div>`;
+  if(!F.length) h+=`<div class="card muted">Nothing saved yet. Scan something and tap <b>Save find</b> or <b>I bought it</b>.</div>`;
+  F.forEach(f=>{
+    const pr=f.status==='sold'&&f.sold!=null?f.sold-(f.paid||0)-(+S.set.costs||0):null;
+    h+=`<div class="card"><div class="find"><img src="${f.thumb}" alt=""><div>
+      <div class="row" style="justify-content:space-between"><b>${esc(f.brand||'No brand')}</b><span class="chip">${STAT[f.status]}</span></div>
+      <div class="small">${esc(f.item)}${f.size?' · '+esc(f.size):''}</div>
+      <div class="small muted">Paid ${gbp(f.paid)} · est. ${gbp(f.low)}–${gbp(f.high)}${pr!=null?` · <span style="color:${pr>=0?'var(--good)':'var(--bad)'}">profit ${gbp(pr)}</span>`:''}</div>
+      <button class="btn ghost" style="min-height:40px;margin-top:8px;padding:6px 12px" data-open="${f.id}">${openFind===f.id?'Close':'Update'}</button></div></div>
+      ${openFind===f.id?`<div style="margin-top:12px;display:grid;gap:10px">
+        <label class="f">Status<select data-fs="${f.id}">${Object.entries(STAT).map(([k,l])=>`<option value="${k}"${k===f.status?' selected':''}>${l}</option>`).join('')}</select></label>
+        <div class="btns"><label class="f">Paid £<input inputmode="decimal" data-fp="${f.id}" value="${f.paid??''}"></label><label class="f">Sold for £<input inputmode="decimal" data-fsold="${f.id}" value="${f.sold??''}"></label></div>
+        ${f.listing?`<div class="small muted">Listing saved: ${esc(f.listing.title)}</div><button class="btn ghost" data-ct="${f.id}">Copy listing</button>`:''}
+        <button class="btn ghost" data-del="${f.id}" style="color:var(--bad)">Delete</button></div>`:''}</div>`;
+  });
+  $('#main').innerHTML=h; updHdr();
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openFind=openFind===b.dataset.open?null:b.dataset.open;renderFinds()});
+  const get=id=>S.finds.find(f=>f.id===id);
+  document.querySelectorAll('[data-fs]').forEach(s=>s.onchange=()=>{get(s.dataset.fs).status=s.value;save();renderFinds()});
+  document.querySelectorAll('[data-fp]').forEach(s=>s.onchange=()=>{get(s.dataset.fp).paid=num(s.value);save();renderFinds()});
+  document.querySelectorAll('[data-fsold]').forEach(s=>s.onchange=()=>{const f=get(s.dataset.fsold);f.sold=num(s.value);if(f.sold!=null)f.status='sold';save();renderFinds()});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){S.finds=S.finds.filter(f=>f.id!==b.dataset.del);openFind=null;save();renderFinds()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}});
+  document.querySelectorAll('[data-ct]').forEach(b=>b.onclick=async()=>{const L=get(b.dataset.ct).listing;try{await navigator.clipboard.writeText(L.title+'\n\n'+L.description);toast('Copied')}catch(e){toast("Couldn't copy")}});
+}
+
+/* ============ settings ============ */
+function renderSettings(){
+  const ki=keyInfo();
+  $('#main').innerHTML=`<div class="card"><h2>Gemini key</h2>
+    <p class="muted small">${ki.key?`Using the key from <b>${esc(ki.from)}</b> on this phone.`:'No key yet.'} Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. It's stored only on this phone.</p>
+    <label class="f">Key (leave blank to share Poco a Poco's)<input id="sKey" type="password" autocomplete="off" value="${esc(S.set.key)}"></label>
+    <button class="btn full" style="margin-top:10px" id="sKeySave">Save key</button></div>
+  <div class="card"><h2>Your buying rule</h2>
+    <p class="muted small">Flip Check only says BUY if the low end of the resale price beats both rules.</p>
+    <div class="btns"><label class="f">Markup at least (%)<input id="sMk" inputmode="numeric" value="${S.set.markup}"></label><label class="f">Profit at least (£)<input id="sMp" inputmode="decimal" value="${S.set.minProfit}"></label></div>
+    <label class="f" style="margin-top:10px">Costs per item (£) – bags, labels, petrol<input id="sC" inputmode="decimal" value="${S.set.costs}"></label>
+    <p class="muted small" style="margin:8px 0 0">Example: with 100% and £4, a polo that sells for £12 is worth buying up to ${gbp(Math.floor(maxBuy(12)*2)/2)}. Vinted doesn't charge sellers a fee in the UK, so none is taken off – postage is paid by the buyer.</p></div>
+  <div class="card"><h2>Back up your finds</h2><p class="muted small">Finds are saved on this phone only.</p>
+    <div class="btns"><button class="btn ghost" id="sExp">Download backup</button><button class="btn ghost" id="sImp">Restore backup</button></div></div>`;
+  $('#sKeySave').onclick=()=>{S.set.key=$('#sKey').value.trim();S.set.model='';MODEL_LIST=null;save();toast(S.set.key?'Key saved':'Key cleared');renderSettings()};
+  const upd=()=>{S.set.markup=num($('#sMk').value)??100;S.set.minProfit=num($('#sMp').value)??4;S.set.costs=num($('#sC').value)??0;save()};
+  ['#sMk','#sMp','#sC'].forEach(s=>$(s).onchange=()=>{upd();renderSettings();toast('Rule saved')});
+  $('#sExp').onclick=()=>{const b=new Blob([JSON.stringify({finds:S.finds,set:{...S.set,key:''}})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='flip-check-backup-'+today()+'.json';a.click()};
+  $('#sImp').onclick=()=>$('#inImport').click();
+}
+
+/* ============ nav ============ */
+function updHdr(){const n=S.finds.filter(f=>f.status!=='spotted'&&f.status!=='sold').length; $('#hdrSub').textContent=n?`${n} to sell`:''}
+function show(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  updHdr();
+  ({scan:renderScan,finds:renderFinds,settings:renderSettings})[t](); window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+const onPick=fn=>e=>{const f=e.target.files&&e.target.files[0]; e.target.value=''; if(f) fn(f)};
+$('#inCam').onchange=onPick(newPhoto); $('#inGal').onchange=onPick(newPhoto); $('#inLabel').onchange=onPick(labelPhoto);
+$('#inImport').onchange=onPick(async f=>{try{const d=JSON.parse(await f.text()); if(!Array.isArray(d.finds)) throw 0; const have=new Set(S.finds.map(x=>x.id)); d.finds.forEach(x=>{if(!have.has(x.id)) S.finds.push(x)}); save(); toast('Backup restored'); show('finds')}catch(e){toast("That isn't a Flip Check backup")}});
+show('scan');
+window.__FC={S,get PH(){return PH}};
+}
+</script>
+</body>
+</html>
